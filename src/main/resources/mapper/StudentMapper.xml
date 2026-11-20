@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.day19.mapper.StudentMapper">
+
+    <select id="findById" resultType="Student">
+        SELECT *
+        FROM dbo.Student
+        WHERE snum = #{snum}
+    </select>
+
+    <select id="findAll" resultType="Student">
+        SELECT *
+        FROM dbo.Student
+    </select>
+
+    <insert id="add">
+        INSERT INTO dbo.Student
+        (snum,sname,sex, dept,birthday ,telephone)
+        VALUES
+        (#{snum},#{sname} ,#{sex},#{dept},#{birthday} ,#{telephone})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM dbo.Student
+        WHERE snum = #{snum}
+    </delete>
+
+    <update id="updateDept">
+        UPDATE dbo.Student
+        SET dept = #{dept}
+        WHERE snum = #{snum}
+    </update>
+
+    <update id="updateTelephone">
+        UPDATE dbo.Student
+        SET telephone = #{telephone}
+        WHERE snum = #{snum}
+    </update>
+
+    <select id="findByDept" resultType="Student">
+        SELECT *
+        FROM dbo.Student
+        WHERE dept = #{dept}
+    </select>
+
+    <select id="findPage" resultType="Student">
+        SELECT *
+        FROM dbo.Student
+        ORDER BY snum
+        OFFSET #{page} ROWS FETCH NEXT #{size} ROWS ONLY
+    </select>
+
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM dbo.Student
+    </select>
+
+    <select id="countGroupByDept" resultType="org.example.day19.dto.StudentStatisticsResponse$DeptCount">
+        SELECT dept, COUNT(*) AS count
+        FROM dbo.Student
+        GROUP BY dept
+    </select>
+
+</mapper>

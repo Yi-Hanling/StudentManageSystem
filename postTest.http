@@ -1,0 +1,3 @@
+GET http://localhost:8080/api/students/202499
+Content-Type: application/json
+
