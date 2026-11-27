@@ -1,3 +1,14 @@
-GET http://localhost:8080/api/students/202499
-Content-Type: application/json
+### 保存key-value
+POST http://localhost:8080/redis/set?key=name&value=Zhang
 
+### 带过期时间保存
+POST http://localhost:8080/redis/setExpire?key=code&value=123456&seconds=60
+
+### 获取值
+GET http://localhost:8080/redis/get?key=name
+
+### 判断key是否存在
+GET http://localhost:8080/redis/exists?key=name
+
+### 删除key
+DELETE http://localhost:8080/redis/delete?key=name

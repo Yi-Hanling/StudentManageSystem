@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class StudentService {
@@ -72,6 +73,11 @@ public class StudentService {
         return students.stream().map(StudentResponse::from).toList();
     }
 
+    public List<StudentResponse> searchStudents(String name,String dept){
+        List<Student> studentList = studentMapper.searchStudents(name, dept);
+        return studentList.stream().map(StudentResponse::from).toList();
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public void updateStudentInfo(
             String snum,
@@ -88,27 +94,35 @@ public class StudentService {
         }
     }
 
-    // ========== 这里修改分页逻辑：页码转偏移量 ==========
-    public StudentPageResponse findPage(int page,int size){
-        int offset = (page - 1) * size;
-        List<Student> students = studentMapper.findPage(offset, size);
-
-        List<StudentResponse> records = students.stream()
-                .map(StudentResponse::from)
-                .toList();
-        long total = studentMapper.countAll();
-
-        return new StudentPageResponse(
-                records,
-                page,
-                size,
-                total
-        );
-    }
-
     public StudentStatisticsResponse getStatistics(){
-        long total = studentMapper.countAll();
+        long total = studentMapper.countStudents();
         List<StudentStatisticsResponse.DeptCount> deptCounts = studentMapper.countGroupByDept();
         return new StudentStatisticsResponse(total,deptCounts);
     }
+
+    //新增foreach逐项查询功能
+    public List<StudentResponse> findByIds(List<Integer> ids){
+        if (ids==null||ids.isEmpty()){
+            return List.of();
+        }
+        List<Student> studentList=studentMapper.findByIds(ids);
+        return studentList.stream().map(StudentResponse::from).toList();
+    }
+
+    //分页查询
+    public StudentPageResponse findPage(int page, int size) {
+        int offset = (page - 1) * size;
+        List<Student> studentList = studentMapper.findPage(offset, size);
+        // 实体转DTO
+        List<StudentResponse> responseList = studentList.stream()
+                .map(StudentResponse::from)
+                .toList();
+        // 查询总条数
+        long total = studentMapper.count();
+
+        // 直接调用带参构造，自动算出 totalPages
+        return new StudentPageResponse(responseList, page, size, total);
+    }
+
+
 }

@@ -1,6 +1,8 @@
 package org.example.day19.mapper;
 
+import org.apache.ibatis.annotations.Param;
 import org.example.day19.dto.StudentCreateRequest;
+import org.example.day19.dto.StudentResponse;
 import org.example.day19.dto.StudentStatisticsResponse;
 import org.example.day19.entity.Student;
 import org.apache.ibatis.annotations.Mapper;
@@ -24,10 +26,18 @@ public interface StudentMapper {
 
     List<Student> findByDept(String dept);
 
-    List<Student> findPage(int page, int size);
-
-    long countAll();
-
     List<StudentStatisticsResponse.DeptCount> countGroupByDept();
 
+    List<Student> searchStudents(String name, String dept);
+
+    List<Student> findByIds(@Param("ids") List<Integer> ids);
+
+    List<Student> findPage(
+            @Param("offset") int offset,
+            @Param("size") int size
+    );
+
+    long countStudents();
+
+    long count();
 }

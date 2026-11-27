@@ -60,12 +60,10 @@ public class StudentController {
                     .body(Result.error(400, "分页参数不合法"));
         }
 
-        StudentPageResponse response =
-                studentService.findPage(page, size);
-
-        return ResponseEntity.ok(Result.success(response));
+        StudentPageResponse pageResp = studentService.findPage(page, size);
+        return ResponseEntity.ok(Result.success(pageResp));
     }
-    @GetMapping("/search")
+    @GetMapping("/searchDept")
     public ResponseEntity<Result<List<StudentResponse>>> findByDept(@RequestParam String dept){
         if (dept==null||dept.trim().isEmpty()){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Result.error(400,"院系不能为空"));
@@ -73,6 +71,15 @@ public class StudentController {
         List<StudentResponse> responseList=studentService.findByDept(dept);
         return ResponseEntity.ok(Result.success(responseList));
     }
+    @GetMapping("/search")
+    public ResponseEntity<Result<List<StudentResponse>>> search(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String dept
+    ){
+        List<StudentResponse> responseList=studentService.searchStudents(name,dept);
+        return ResponseEntity.ok(Result.success(responseList));
+    }
+
     @GetMapping("/statistics")
     public ResponseEntity<Result<StudentStatisticsResponse>> getStatistics(){
         StudentStatisticsResponse response=studentService.getStatistics();
@@ -116,5 +123,13 @@ public class StudentController {
         }else {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Result.error(500,"数据库异常"));
         }
+    }
+
+    @GetMapping("/findByIds")
+    public ResponseEntity<Result<List<StudentResponse>>> findByIds(
+            @RequestParam List<Integer> ids
+    ){
+        List<StudentResponse> responseList=studentService.findByIds(ids);
+        return ResponseEntity.ok(Result.success(responseList));
     }
 }
