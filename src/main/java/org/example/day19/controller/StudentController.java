@@ -1,21 +1,29 @@
 package org.example.day19.controller;
 
 import jakarta.validation.Valid;
-import jdk.management.jfr.RemoteRecordingStream;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import org.example.day19.common.Result;
 import org.example.day19.dto.*;
 import org.example.day19.entity.Student;
 import org.example.day19.service.StudentService;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/api/students")
+@Validated
 public class StudentController {
+
+    private static final Logger log= LoggerFactory.getLogger(StudentController.class);
 
     // 注入 StudentService
     private final StudentService studentService;
@@ -36,14 +44,18 @@ public class StudentController {
 
     @PostMapping
     public ResponseEntity<Result<Void>> addStudent(@Valid @RequestBody StudentCreateRequest request){
+        log.info("新增学生请求，snum={},name={}",request.getSnum(),request.getSname());
         int result=studentService.add(request);
         if (result==1){
+            log.info("新增学生成功，snum={}",request.getSnum());
             return ResponseEntity.status(HttpStatus.CREATED).body(Result.success(null));
         }
         else if (result==0){
+            log.warn("新增学生失败，学号已存在，snum={}",request.getSnum());
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Result.error(409,"学号已存在，不能重复添加"));
         }
         else {
+            log.error("新增学生失败，数据库异常，snum={}",request.getSnum());
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Result.error(500,"数据库异常，添加失败"));
         }
     }
@@ -51,23 +63,20 @@ public class StudentController {
 
     @GetMapping("/page")
     public ResponseEntity<Result<StudentPageResponse>> findPage(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "1") @Min(value = 1,message = "页码必须大于0") int page,
+            @RequestParam(defaultValue = "10") @Min(value = 1,message = "每页条数必须大于0") int size
     ) {
 
-        if (page < 1 || size < 1 || size > 100) {
+        if (size > 100) {
             return ResponseEntity.badRequest()
-                    .body(Result.error(400, "分页参数不合法"));
+                    .body(Result.error(400, "每页最多查询100条"));
         }
 
         StudentPageResponse pageResp = studentService.findPage(page, size);
         return ResponseEntity.ok(Result.success(pageResp));
     }
     @GetMapping("/searchDept")
-    public ResponseEntity<Result<List<StudentResponse>>> findByDept(@RequestParam String dept){
-        if (dept==null||dept.trim().isEmpty()){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Result.error(400,"院系不能为空"));
-        }
+    public ResponseEntity<Result<List<StudentResponse>>> findByDept(@RequestParam @NotBlank(message = "院系不能为空") String dept){
         List<StudentResponse> responseList=studentService.findByDept(dept);
         return ResponseEntity.ok(Result.success(responseList));
     }
@@ -87,42 +96,24 @@ public class StudentController {
     }
     @GetMapping("/{snum}")
     public ResponseEntity<Result<StudentResponse>> getStudent(@PathVariable String snum) {
+        log.info("查询学生详情,snum={}",snum);
         Student student = studentService.findById(snum);
-        if (student==null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Result.error(404, "未找到该学生"));
-        }
         StudentResponse response=StudentResponse.from(student);
 
         return ResponseEntity.ok(Result.success(response));
     }
-    @DeleteMapping("{snum}")
+    @DeleteMapping("/{snum}")
     public ResponseEntity<Result<Void>> deleteStudent(@PathVariable String snum){
-        if (snum==null||snum.trim().isEmpty()){
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Result.error(400,"学号不能为空"));
-        }
-        int result=studentService.deleteById(snum);
-        if (result==0){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Result.error(404,"未找到学号"));
-        }
-        else if (result>0){
-            return ResponseEntity.ok(Result.success(null));
-        }
-        else {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Result.error(500,"数据库异常"));
-        }
+        log.info("删除学生请求,snum={}",snum);
+        studentService.deleteById(snum);
+        return ResponseEntity.ok(Result.success(null));
     }
-    @PatchMapping("{snum}")
+    @PatchMapping("/{snum}")
     public ResponseEntity<Result<Void>> updateDept(@PathVariable String snum, @Valid @RequestBody StudentUpdateDeptRequest request){
         String newDept=request.getDept();
-        int result=studentService.updateDept(snum,newDept);
-        if (result==1){
-            return ResponseEntity.ok(Result.success(null));
-        }
-        else if (result==0){
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Result.error(404,"未找到学号"));
-        }else {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Result.error(500,"数据库异常"));
-        }
+        log.info("修改学生院系请求，snum={},newDept={}",snum,newDept);
+        studentService.updateDept(snum,newDept);
+        return ResponseEntity.ok(Result.success(null));
     }
 
     @GetMapping("/findByIds")

@@ -45,7 +45,7 @@
         WHERE dept = #{dept}
     </select>
 
-    <select id="countAll" resultType="long">
+    <select id="count" resultType="long">
         SELECT COUNT(*)
         FROM dbo.Student
     </select>
@@ -96,13 +96,6 @@
 
         OFFSET #{offset} ROWS
         FETCH NEXT #{size} ROWS ONLY
-
-    </select>
-
-    <select id="countStudents" resultType="long">
-
-        SELECT COUNT(*)
-        FROM dbo.Student
 
     </select>
 

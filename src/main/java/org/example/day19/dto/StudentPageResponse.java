@@ -14,6 +14,8 @@ public class StudentPageResponse {
 
     private long totalPages;
 
+    public StudentPageResponse(){}
+
     public StudentPageResponse(
             List<StudentResponse> records,
             int page,

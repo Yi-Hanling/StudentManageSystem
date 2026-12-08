@@ -1,14 +1,23 @@
-### 保存key-value
-POST http://localhost:8080/redis/set?key=name&value=Zhang
+### 1. 查询全部学生
+GET http://localhost:8080/api/students
+Accept: application/json
 
-### 带过期时间保存
-POST http://localhost:8080/redis/setExpire?key=code&value=123456&seconds=60
+### 2. 查询单个学生
+GET http://localhost:8080/api/students/202499
+Accept: application/json
 
-### 获取值
-GET http://localhost:8080/redis/get?key=name
+### 3. 分页查询
+GET http://localhost:8080/api/students/page?page=1&size=10
+Accept: application/json
 
-### 判断key是否存在
-GET http://localhost:8080/redis/exists?key=name
+### 4. 统计接口
+GET http://localhost:8080/api/students/statistics
+Accept: application/json
 
-### 删除key
-DELETE http://localhost:8080/redis/delete?key=name
+### 5. 非法分页参数（size=200，预期400）
+GET http://localhost:8080/api/students/page?page=1&size=200
+Accept: application/json
+
+### 6. 不存在的学号（预期404）
+GET http://localhost:8080/api/students/999999
+Accept: application/json

@@ -1,6 +1,8 @@
 package org.example.day19.entity;
+import java.io.Serializable;
 
-public class Student {
+public class Student implements Serializable{
+        private static final long serialVersionUID = 1L;
         private String snum;
         private String sname;
         private String sex;

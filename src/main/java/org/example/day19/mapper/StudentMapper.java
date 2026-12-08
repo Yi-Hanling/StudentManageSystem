@@ -37,7 +37,5 @@ public interface StudentMapper {
             @Param("size") int size
     );
 
-    long countStudents();
-
     long count();
 }
